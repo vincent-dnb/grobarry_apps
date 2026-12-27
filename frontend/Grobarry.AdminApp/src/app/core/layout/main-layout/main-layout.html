@@ -1,0 +1,47 @@
+<mat-sidenav-container class="app-shell">
+  <mat-sidenav #navigation [mode]="isMobile() ? 'over' : 'side'" [opened]="!isMobile()" class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">G</span>
+      <div><strong>Grobarry</strong><small>Admin Portal</small></div>
+    </div>
+    <nav>
+      @for (group of menuGroups; track group.title) {
+        <div class="nav-group">
+          <span class="nav-title">{{ group.title }}</span>
+          @for (item of group.items; track item.route) {
+            <a mat-list-item [routerLink]="item.route" routerLinkActive="active">
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar class="topbar">
+      @if (isMobile()) {
+        <button mat-icon-button aria-label="Open navigation" (click)="navigation.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="page-title">Procure-to-Pay</span>
+      <div class="tenant-switcher">
+        <mat-form-field appearance="outline">
+          <mat-label>Tenant ID</mat-label>
+          <input matInput [value]="tenantContext.tenantId() ?? ''"
+                 (input)="tenantContext.setTenant($any($event.target).value)">
+        </mat-form-field>
+      </div>
+    </mat-toolbar>
+    <section class="quick-create">
+      <mat-form-field appearance="outline"><mat-label>Business name</mat-label>
+        <input matInput [ngModel]="tenantName()" (ngModelChange)="tenantName.set($event)">
+      </mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Tax registration</mat-label>
+        <input matInput [ngModel]="taxNumber()" (ngModelChange)="taxNumber.set($event)">
+      </mat-form-field>
+      <button mat-flat-button color="primary" (click)="createTenant()" [disabled]="creatingTenant()">Create tenant</button>
+    </section>
+    <main class="content"><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

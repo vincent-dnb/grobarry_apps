@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Host.Api/Host.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Procurement/">
+    <Project Path="src/Modules/Procurement/Procurement.Api/Procurement.Api.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Application/Procurement.Application.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Domain/Procurement.Domain.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Infrastructure/Procurement.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Shared.Kernel/Shared.Kernel.csproj" />
+  </Folder>
+</Solution>

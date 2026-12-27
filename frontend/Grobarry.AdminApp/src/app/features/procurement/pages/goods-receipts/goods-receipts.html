@@ -1,0 +1,18 @@
+<header class="page-header"><div><span>Purchase</span><h1>Goods Receipts</h1></div></header>
+<mat-card class="create-card"><mat-card-title>Record goods receipt</mat-card-title><mat-card-content [formGroup]="form">
+<div class="form-row"><mat-form-field><mat-label>Document number</mat-label><input matInput formControlName="documentNumber"></mat-form-field>
+<mat-form-field><mat-label>Purchase order</mat-label><mat-select formControlName="purchaseOrderId" (selectionChange)="selectOrder($event.value)">@for(o of orders();track o.id){<mat-option [value]="o.id">{{o.orderNumber}}</mat-option>}</mat-select></mat-form-field>
+<mat-form-field><mat-label>Reference</mat-label><input matInput formControlName="referenceNumber"></mat-form-field></div>
+<div formArrayName="items" class="lines">@for(line of lineItems.controls;track $index){<div class="line-row" [formGroupName]="$index">
+<mat-form-field><mat-label>PO item ID</mat-label><input matInput formControlName="purchaseOrderItemId"></mat-form-field>
+<mat-form-field><mat-label>Material ID</mat-label><input matInput formControlName="materialId"></mat-form-field>
+<mat-form-field><mat-label>Received qty</mat-label><input matInput type="number" formControlName="receivedQuantity"></mat-form-field>
+<mat-form-field><mat-label>Net amount</mat-label><input matInput type="number" formControlName="netAmount"></mat-form-field></div>}</div>
+<div class="actions"><button mat-flat-button color="primary" (click)="save()">Post receipt</button></div>
+</mat-card-content></mat-card>
+<mat-card><table mat-table [dataSource]="items()">
+<ng-container matColumnDef="number"><th mat-header-cell *matHeaderCellDef>Document</th><td mat-cell *matCellDef="let r">{{r.documentNumber}}</td></ng-container>
+<ng-container matColumnDef="po"><th mat-header-cell *matHeaderCellDef>Purchase order</th><td mat-cell *matCellDef="let r">{{r.purchaseOrderNumber||r.purchaseOrderId}}</td></ng-container>
+<ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Received</th><td mat-cell *matCellDef="let r">{{r.receivedDateUtc|date:'mediumDate'}}</td></ng-container>
+<ng-container matColumnDef="total"><th mat-header-cell *matHeaderCellDef>Total</th><td mat-cell *matCellDef="let r">{{r.totalNetAmount|number:'1.2-2'}}</td></ng-container>
+<tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let r; columns: columns"></tr></table></mat-card>

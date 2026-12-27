@@ -1,0 +1,27 @@
+.app-shell { height: 100vh; width: 100%; overflow: hidden; }
+.sidebar { width: 248px; min-width: 248px; background: #12372a; color: #fff; border: 0; overflow-y:auto; }
+.brand { height: 64px; display:flex; align-items:center; gap:12px; padding:0 20px; border-bottom:1px solid rgba(255,255,255,.12); }
+.brand-mark { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:#8dbf4d; color:#12372a; font-weight:800; }
+.brand small { display:block; opacity:.65; }
+.nav-group { padding:14px 10px 2px; }
+.nav-title { display:block; padding:8px 12px 6px; font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; opacity:.55; }
+.nav-group a { display:flex; align-items:center; height:44px; margin:3px 0; border-radius:8px; color:#dce9e2; text-decoration:none; padding:0 12px; box-sizing:border-box; white-space:nowrap; }
+.nav-group a.active { background:#2d694f; color:#fff; }
+.topbar { height:64px; min-height:64px; background:#fff; color:#18372b; border-bottom:1px solid #e4ebe7; display:flex; justify-content:space-between; box-sizing:border-box; }
+.tenant-switcher mat-form-field { width:200px; margin-top:18px; }
+.quick-create { display:flex; gap:10px; align-items:center; padding:12px 24px 0; background:#f5f8f6; box-sizing:border-box; }
+.quick-create mat-form-field { width:220px; }
+.quick-create button { height:40px; margin-bottom:18px; }
+.content { min-height:calc(100vh - 64px); padding:24px; background:#f5f8f6; box-sizing:border-box; overflow-x:hidden; }
+@media (max-width: 800px) {
+  .sidebar { width:248px; min-width:248px; position:fixed; z-index:1000; }
+  .mat-drawer-content { margin-left:0 !important; width:100% !important; }
+  .topbar { height:auto; min-height:64px; }
+  .page-title { display:none; }
+  .tenant-switcher { flex:1; display:flex; justify-content:flex-end; min-width:0; }
+  .tenant-switcher mat-form-field { width:min(180px, 55vw); }
+  .quick-create { display:grid; grid-template-columns:1fr; gap:0; padding:12px 16px 0; }
+  .quick-create mat-form-field { width:100%; }
+  .quick-create button { width:100%; margin:0 0 12px; }
+  .content { padding:16px; min-height:auto; overflow-x:auto; }
+}

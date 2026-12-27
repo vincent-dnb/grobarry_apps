@@ -1,0 +1,1 @@
+"C:\repo1\pgsql\bin\pg_ctl.exe" -D "C:\repo1\pgsql\data" -l "C:\repo1\pgsql\logs\logfile%date:~10,4%%date:~4,2%%date:~7,2%.log" start

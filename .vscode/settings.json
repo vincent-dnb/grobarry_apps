@@ -1,0 +1,11 @@
+{
+  "terminal.integrated.env.windows": {
+    "PATH": "c:\\repo1\\sdks\\dotnet-sdk-10.0.100-win-x64;${env:PATH}"
+  },
+  "terminal.integrated.env.osx": {
+    "PATH": "c//repo1//sdks//dotnet-sdk-10.0.100-win-x64:${env:PATH}"
+  },
+  "terminal.integrated.env.linux": {
+    "PATH": "c//repo1//sdks//dotnet-sdk-10.0.100-win-x64:${env:PATH}"
+  }
+}

@@ -1,0 +1,32 @@
+invoice-procurement-portal/          <-- Git Root
+├── .github/workflows/               <-- CI/CD pipelines (runs dotnet test & ng build)
+├── docs/                            <-- Architecture specs & diagrams
+│   ├── PROJECT_SPEC.md              <-- Backend specification
+│   └── FRONTEND_SPEC.md             <-- Angular specification
+├── backend/                         <-- .NET Solution Root
+│   ├── ProcurementPortal.sln
+│   ├── Directory.Build.props        <-- Shared C# compiler & NuGet settings
+│   └── src/
+│       ├── Shared/
+│       │   └── Shared.Kernel/
+│       ├── Modules/
+│       │   └── Procurement/
+│       │       ├── Procurement.Domain/
+│       │       ├── Procurement.Application/
+│       │       ├── Procurement.Infrastructure/  <-- EF Core Migrations live here
+│       │       └── Procurement.Api/
+│       └── Host.Api/
+│           ├── appsettings.json
+│           ├── appsettings.Development.template.json
+│           └── Program.cs
+├── frontend/                        <-- Angular Workspace Root
+│   ├── angular.json
+│   ├── package.json
+│   └── src/
+│       └── app/
+│           ├── core/
+│           ├── shared/
+│           └── features/
+│               └── procurement/
+├── .gitignore                       <-- Combined .NET + Angular + OS rules
+└── README.md                        <-- Team onboarding & startup steps
