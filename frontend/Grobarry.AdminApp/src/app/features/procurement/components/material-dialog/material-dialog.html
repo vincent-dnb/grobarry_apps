@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>
+  {{ data.mode === 'create' ? 'New material' : data.mode === 'edit' ? 'Edit material' : 'Material details' }}
+</h2>
+
+@if (data.mode === 'view') {
+  <mat-dialog-content>
+    <dl class="material-details">
+      <div><dt>Material code</dt><dd>{{ data.material.materialCode }}</dd></div>
+      <div><dt>Description</dt><dd>{{ data.material.description }}</dd></div>
+      <div><dt>Unit of measure</dt><dd>{{ data.material.unitOfMeasure }}</dd></div>
+      <div><dt>Material type</dt><dd>{{ data.material.materialType }}</dd></div>
+      <div><dt>Material group</dt><dd>{{ data.material.materialGroup }}</dd></div>
+    </dl>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Close</button>
+  </mat-dialog-actions>
+} @else {
+  <mat-dialog-content>
+    <form [formGroup]="form" class="dialog-form">
+      <mat-form-field>
+        <mat-label>Material code</mat-label>
+        <input matInput formControlName="materialCode">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Description</mat-label>
+        <input matInput formControlName="description">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Unit of measure</mat-label>
+        <input matInput formControlName="unitOfMeasure">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Material type</mat-label>
+        <input matInput formControlName="materialType">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Material group</mat-label>
+        <input matInput formControlName="materialGroup">
+      </mat-form-field>
+    </form>
+    @if (errorMessage()) { <p role="alert">{{ errorMessage() }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close [disabled]="saving()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || saving()">
+      {{ saving() ? 'Saving...' : data.mode === 'create' ? 'Create material' : 'Save changes' }}
+    </button>
+  </mat-dialog-actions>
+}

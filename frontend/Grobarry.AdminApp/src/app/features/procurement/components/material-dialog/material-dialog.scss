@@ -1,0 +1,39 @@
+.dialog-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  min-width: min(420px, 70vw);
+}
+
+.dialog-form mat-form-field {
+  width: 100%;
+}
+
+.material-details {
+  display: grid;
+  gap: 16px;
+  min-width: min(420px, 70vw);
+  margin: 0;
+  padding-top: 8px;
+}
+
+.material-details div {
+  display: grid;
+  gap: 4px;
+}
+
+.material-details dt {
+  color: #66776f;
+  font-size: 0.875rem;
+}
+
+.material-details dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .dialog-form,
+  .material-details {
+    min-width: 0;
+  }
+}
