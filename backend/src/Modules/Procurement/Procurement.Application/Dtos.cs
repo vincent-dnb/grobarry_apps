@@ -1,6 +1,7 @@
 namespace Procurement.Application;
 
 public sealed record CreateTenantRequest(string BusinessName, string TaxRegistrationNumber);
+public sealed record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int PageIndex, int PageSize);
 public sealed record CreateMaterialRequest(string MaterialCode, string Description, string UnitOfMeasure, string MaterialType, string MaterialGroup);
 public sealed record UpdateMaterialRequest(string MaterialCode, string Description, string UnitOfMeasure, string MaterialType, string MaterialGroup);
 public sealed record CreateVendorRequest(string VendorCode, string Name, string? Address, string? BankAccountNumber);

@@ -19,6 +19,52 @@ public sealed class ProcurementService
     public async Task<IReadOnlyList<Material>> GetMaterialsAsync(CancellationToken cancellationToken)
         => await _store.Query<Material>().AsNoTracking().OrderBy(e => e.MaterialCode).ToListAsync(cancellationToken);
 
+    public async Task<PagedResult<Material>> GetMaterialsPageAsync(
+        int pageIndex,
+        int pageSize,
+        string sortBy,
+        string sortDirection,
+        CancellationToken cancellationToken)
+    {
+        if (pageIndex < 0) throw new ArgumentOutOfRangeException(nameof(pageIndex), "Page index cannot be negative.");
+        if (pageSize is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be between 1 and 100.");
+        if (pageIndex > int.MaxValue / pageSize)
+            throw new ArgumentOutOfRangeException(nameof(pageIndex), "Page index is too large.");
+
+        var descending = sortDirection.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        if (!descending && !sortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Sort direction must be 'asc' or 'desc'.", nameof(sortDirection));
+
+        var query = _store.Query<Material>().AsNoTracking();
+        var totalCount = await query.CountAsync(cancellationToken);
+        var orderedQuery = sortBy.ToLowerInvariant() switch
+        {
+            "materialcode" => descending
+                ? query.OrderByDescending(material => material.MaterialCode).ThenBy(material => material.Id)
+                : query.OrderBy(material => material.MaterialCode).ThenBy(material => material.Id),
+            "description" => descending
+                ? query.OrderByDescending(material => material.Description).ThenBy(material => material.Id)
+                : query.OrderBy(material => material.Description).ThenBy(material => material.Id),
+            "unitofmeasure" => descending
+                ? query.OrderByDescending(material => material.UnitOfMeasure).ThenBy(material => material.Id)
+                : query.OrderBy(material => material.UnitOfMeasure).ThenBy(material => material.Id),
+            "materialtype" => descending
+                ? query.OrderByDescending(material => material.MaterialType).ThenBy(material => material.Id)
+                : query.OrderBy(material => material.MaterialType).ThenBy(material => material.Id),
+            "materialgroup" => descending
+                ? query.OrderByDescending(material => material.MaterialGroup).ThenBy(material => material.Id)
+                : query.OrderBy(material => material.MaterialGroup).ThenBy(material => material.Id),
+            _ => throw new ArgumentException("Unsupported material sort field.", nameof(sortBy)),
+        };
+
+        var items = await orderedQuery
+            .Skip(pageIndex * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<Material>(items, totalCount, pageIndex, pageSize);
+    }
+
     public async Task<Material> CreateMaterialAsync(CreateMaterialRequest request, CancellationToken cancellationToken)
     {
         if (await _store.Query<Material>().AnyAsync(e => e.MaterialCode == request.MaterialCode.Trim(), cancellationToken))

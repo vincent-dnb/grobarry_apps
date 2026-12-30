@@ -34,6 +34,25 @@ public sealed class MaterialsController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<Material>>> Get(CancellationToken cancellationToken)
         => Ok(await _service.GetMaterialsAsync(cancellationToken));
 
+    [HttpGet("paged")]
+    public async Task<ActionResult<PagedResult<Material>>> GetPage(
+        [FromQuery] int pageIndex = 0,
+        [FromQuery] int pageSize = 5,
+        [FromQuery] string sortBy = "materialCode",
+        [FromQuery] string sortDirection = "asc",
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return Ok(await _service.GetMaterialsPageAsync(
+                pageIndex, pageSize, sortBy, sortDirection, cancellationToken));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new { error = exception.Message });
+        }
+    }
+
     [HttpPost]
     public async Task<ActionResult<Material>> Create(CreateMaterialRequest request, CancellationToken cancellationToken)
     {
