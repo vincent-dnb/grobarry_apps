@@ -5,6 +5,11 @@
 @if (successMessage()) { <p role="status">{{ successMessage() }}</p> }
 <div class="layout">
   <mat-card class="table-card">
+    <div class="grid-toolbar" role="group" aria-label="Pagination mode">
+      <span>Data paging:</span>
+      <button mat-button [attr.aria-pressed]="mode() === 'local'" (click)="setMode('local')">Local</button>
+      <button mat-button [attr.aria-pressed]="mode() === 'server'" (click)="setMode('server')">Server</button>
+    </div>
     @if (loading()) { <div class="state">Loading materials...</div> }
     @else if (errorMessage()) {
       <div class="state">
@@ -12,9 +17,10 @@
         <button mat-button (click)="load()">Retry</button>
       </div>
     }
-    @else if (!items().length) { <div class="state">No materials found.</div> }
+    @else if (!totalCount()) { <div class="state">No materials found.</div> }
     @else {
-      <table mat-table [dataSource]="dataSource" matSort matSortActive="materialCode" matSortDirection="asc">
+      <table mat-table [dataSource]="dataSource" matSort matSortDisableClear
+        [matSortActive]="sortBy()" [matSortDirection]="sortDirection()" (matSortChange)="onSort($event)">
         <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef mat-sort-header="materialCode">Code</th><td mat-cell *matCellDef="let row">{{row.materialCode}}</td></ng-container>
         <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef mat-sort-header="description">Description</th><td mat-cell *matCellDef="let row">{{row.description}}</td></ng-container>
         <ng-container matColumnDef="uom"><th mat-header-cell *matHeaderCellDef mat-sort-header="unitOfMeasure">UOM</th><td mat-cell *matCellDef="let row">{{row.unitOfMeasure}}</td></ng-container>
@@ -33,7 +39,9 @@
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr>
       </table>
-      <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons aria-label="Select materials page"></mat-paginator>
+      <mat-paginator [length]="totalCount()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+        [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons
+        aria-label="Select materials page" (page)="onPage($event)"></mat-paginator>
     }
   </mat-card>
 </div>

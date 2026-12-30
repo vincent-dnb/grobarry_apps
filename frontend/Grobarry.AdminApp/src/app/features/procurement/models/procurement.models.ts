@@ -2,6 +2,18 @@ export interface Material {
   id: string; materialCode: string; description: string;
   unitOfMeasure: string; materialType: string; materialGroup: string;
 }
+export type MaterialSortField =
+  | 'materialCode'
+  | 'description'
+  | 'unitOfMeasure'
+  | 'materialType'
+  | 'materialGroup';
+export interface PageResult<T> {
+  items: T[];
+  totalCount: number;
+  pageIndex: number;
+  pageSize: number;
+}
 export interface Vendor {
   id: string; vendorCode: string; name: string; address?: string; bankAccountNumber?: string;
 }

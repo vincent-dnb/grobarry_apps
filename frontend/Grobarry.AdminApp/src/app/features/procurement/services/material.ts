@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-import { Material } from '../models/procurement.models';
+import { Material, MaterialSortField, PageResult } from '../models/procurement.models';
 
 @Injectable({ providedIn: 'root' })
 export class MaterialService {
@@ -9,6 +9,17 @@ export class MaterialService {
 
   getAll() {
     return this.http.get<Material[]>(`${environment.apiUrl}/procurement/materials`);
+  }
+
+  getPage(pageIndex: number, pageSize: number, sortBy: MaterialSortField, sortDirection: 'asc' | 'desc') {
+    return this.http.get<PageResult<Material>>(`${environment.apiUrl}/procurement/materials/paged`, {
+      params: {
+        pageIndex,
+        pageSize,
+        sortBy,
+        sortDirection,
+      },
+    });
   }
 
   create(request: Omit<Material, 'id'>) {

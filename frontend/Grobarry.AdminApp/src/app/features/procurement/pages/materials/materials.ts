@@ -1,11 +1,11 @@
 import { Component, OnInit, ViewChild, signal, inject } from '@angular/core';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { Material as MaterialModel } from '../../models/procurement.models';
+import { Material as MaterialModel, MaterialSortField } from '../../models/procurement.models';
 import { MaterialService } from '../../services/material';
 import { MaterialDialog, MaterialDialogData } from '../../components/material-dialog/material-dialog';
 
@@ -22,17 +22,27 @@ export class Materials implements OnInit {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
+  readonly mode = signal<'local' | 'server'>('server');
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(5);
+  readonly totalCount = signal(0);
+  readonly sortBy = signal<MaterialSortField>('materialCode');
+  readonly sortDirection = signal<'asc' | 'desc'>('asc');
   readonly columns = ['code','description','uom','type','group','actions'];
   readonly dataSource = new MatTableDataSource<MaterialModel>([]);
+  private paginator: MatPaginator | null = null;
+  private sort: MatSort | null = null;
 
   @ViewChild(MatPaginator)
-  set paginator(paginator: MatPaginator | undefined) {
-    if (paginator) this.dataSource.paginator = paginator;
+  set paginatorView(paginator: MatPaginator | undefined) {
+    this.paginator = paginator ?? null;
+    this.configureLocalDataSource();
   }
 
   @ViewChild(MatSort)
-  set sort(sort: MatSort | undefined) {
-    if (sort) this.dataSource.sort = sort;
+  set sortView(sort: MatSort | undefined) {
+    this.sort = sort ?? null;
+    this.configureLocalDataSource();
   }
 
   ngOnInit(): void { this.load(); }
@@ -40,18 +50,43 @@ export class Materials implements OnInit {
   load(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
-    this.service.getAll().subscribe({
-      next: items => {
-        this.items.set(items);
-        this.dataSource.data = items;
-        this.dataSource.paginator?.firstPage();
-        this.loading.set(false);
-      },
-      error: error => {
-        this.errorMessage.set(this.getErrorMessage(error));
-        this.loading.set(false);
-      },
+    if (this.mode() === 'local') {
+      this.service.getAll().subscribe({
+        next: items => this.showItems(items, items.length),
+        error: error => this.handleLoadError(error),
+      });
+      return;
+    }
+
+    this.service.getPage(this.pageIndex(), this.pageSize(), this.sortBy(), this.sortDirection()).subscribe({
+      next: page => this.showItems(page.items, page.totalCount),
+      error: error => this.handleLoadError(error),
     });
+  }
+
+  setMode(mode: 'local' | 'server'): void {
+    if (this.mode() === mode) return;
+    this.mode.set(mode);
+    this.pageIndex.set(0);
+    this.load();
+  }
+
+  onPage(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+    if (this.mode() === 'server') this.load();
+  }
+
+  onSort(sort: Sort): void {
+    if (!this.isSortField(sort.active) || (sort.direction !== 'asc' && sort.direction !== 'desc')) return;
+    this.sortBy.set(sort.active);
+    this.sortDirection.set(sort.direction);
+    this.pageIndex.set(0);
+    if (this.mode() === 'server') {
+      this.load();
+    } else {
+      this.paginator?.firstPage();
+    }
   }
 
   create(): void {
@@ -78,9 +113,33 @@ export class Materials implements OnInit {
     }).afterClosed().subscribe(saved => {
       if (saved) {
         this.successMessage.set('Material saved successfully.');
+        if (data.mode === 'create') this.pageIndex.set(0);
         this.load();
       }
     });
+  }
+
+  private configureLocalDataSource(): void {
+    const useLocalOperations = this.mode() === 'local';
+    this.dataSource.paginator = useLocalOperations ? this.paginator : null;
+    this.dataSource.sort = useLocalOperations ? this.sort : null;
+  }
+
+  private showItems(items: MaterialModel[], totalCount: number): void {
+    this.items.set(items);
+    this.dataSource.data = items;
+    this.totalCount.set(totalCount);
+    this.loading.set(false);
+    this.configureLocalDataSource();
+  }
+
+  private handleLoadError(error: unknown): void {
+    this.errorMessage.set(this.getErrorMessage(error));
+    this.loading.set(false);
+  }
+
+  private isSortField(field: string): field is MaterialSortField {
+    return ['materialCode', 'description', 'unitOfMeasure', 'materialType', 'materialGroup'].includes(field);
   }
 
   private getErrorMessage(error: unknown): string {
